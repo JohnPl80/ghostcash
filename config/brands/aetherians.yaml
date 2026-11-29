@@ -34,9 +34,11 @@ publishing:
   posts_per_day: 2
   youtube_category_id: "27"
 
-# Drafts first: every video waits in Buffer until the owner approves it.
+# Videos go straight into Buffer's queue at the next free slot (owner's
+# decision 2026-11-29, after the drafts had looked right for two weeks).
+# Set APPROVAL_REQUIRED to go back to drafts.
 human_approval_mode:
-  publishing: APPROVAL_REQUIRED
+  publishing: AUTONOMOUS
 
 content:
   topics_per_run: 12

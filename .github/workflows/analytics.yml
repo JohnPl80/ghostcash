@@ -145,8 +145,8 @@ jobs:
       # Aetherians (config/brands/aetherians.yaml): third channel, same setup
       # as Old Wisdom with its own Buffer account (secret
       # BUFFER_API_KEY_AETHERIANS). Runs last, so the other two channels get
-      # the shared voice allowance first. Starts in draft mode
-      # (APPROVAL_REQUIRED): its videos wait in Buffer's Drafts.
+      # the shared voice allowance first. Since 2026-11-29 its
+      # videos go straight into Buffer's queue (AUTONOMOUS).
       - name: "Aetherians: analytics"
         continue-on-error: true
         env:
