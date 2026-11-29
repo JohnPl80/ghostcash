@@ -23,6 +23,8 @@ brand:
   templates_dir: templates/video/oldwisdom
   # Its own Buffer account. Never falls back to Shortcut Club's key.
   buffer_api_key_env: BUFFER_API_KEY_OLDWISDOM
+  # Its own Gumroad shop (oldwisdom.gumroad.com, live since 2026-11-29).
+  gumroad_api_key_env: GUMROAD_API_KEY_OLDWISDOM
 
 database_path: data/backups/brands/oldwisdom/ghostcash.db
 
@@ -45,12 +47,21 @@ content:
   # Small batches: the free voice allowance (about 10 videos a day) is shared
   # with Shortcut Club, which always runs first.
   content_per_run: 3
+  # Shop live since 2026-11-29 (oldwisdom.gumroad.com, free sampler first in
+  # the Instagram and YouTube links): three 21-day books + a journal.
   cta_guidance: >-
-    Ask the viewer only to follow for a new idea every day, save this video for
-    a hard moment, or share it with someone who needs it today. Do not mention
-    any link, 'link in bio', commenting a keyword to receive something, a
-    download, a book, a product, a course, a newsletter or a discount - none of
-    those exist yet.
+    One short spoken line (under 14 words) that points to the link in bio.
+    Match it to the author in the video: Seneca -> "Seneca on Time"; Marcus
+    Aurelius -> "Marcus Aurelius on the Steady Mind"; Epictetus -> "Epictetus
+    on What Is Yours"; any other author -> the free sampler, "Three Stoic
+    Mornings". Alternate between offering the free sampler and naming the
+    matching book, for example "Twenty-one days with Seneca - the book is in
+    the link in bio." or "Three free Stoic mornings - link in bio." Calm and
+    warm, never pushy: no urgency, no discounts, no "limited", no promises of
+    results, and only the sampler is ever called free. Never offer anything
+    else (no comment keywords, no messages, no courses, no newsletters).
+  reject_unavailable_offers: false
+  caption_footer: "📜 Free Stoic sampler + the 21-day books: link in bio"
   writing_guidance: >-
     Build the video around ONE short quote from one of these classic authors:
     Seneca, Marcus Aurelius, Epictetus, Epicurus, Cicero, Plutarch, Heraclitus,
