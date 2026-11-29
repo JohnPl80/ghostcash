@@ -349,7 +349,12 @@ AETHERIANS = REPO_ROOT / "config" / "brands" / "aetherians.yaml"
 
 @pytest.fixture()
 def no_shop_env(monkeypatch):
-    for name in ("GUMROAD_API_KEY", "GUMROAD_API_KEY_AETHERIANS", "GUMROAD_API_KEY_OLDWISDOM", "GHOSTCASH_CONFIG_PATH"):
+    for name in (
+        "GUMROAD_API_KEY",
+        "GUMROAD_API_KEY_AETHERIANS",
+        "GUMROAD_API_KEY_OLDWISDOM",
+        "GHOSTCASH_CONFIG_PATH",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
