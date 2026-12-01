@@ -18,7 +18,7 @@ name: Analytics
 
 on:
   schedule:
-    - cron: "30 4 * * *" # once per day, ~90 min after the nightly pipeline
+    - cron: "47 4 * * *" # once per day, ~2.5 h after the nightly pipeline (odd minute on purpose)
   workflow_dispatch: {}
 
 concurrency:

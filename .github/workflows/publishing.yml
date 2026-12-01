@@ -29,7 +29,7 @@ name: Publishing
 
 on:
   schedule:
-    - cron: "0 */4 * * *" # every 4 hours
+    - cron: "13 */4 * * *" # every 4 hours (odd minute on purpose)
   workflow_dispatch: {}
 
 concurrency:

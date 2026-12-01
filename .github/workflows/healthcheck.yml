@@ -20,7 +20,7 @@ name: Health Check
 
 on:
   schedule:
-    - cron: "0 * * * *" # hourly
+    - cron: "37 * * * *" # hourly (odd minute on purpose)
   workflow_dispatch: {}
 
 concurrency:
