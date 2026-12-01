@@ -191,9 +191,12 @@ def _build_prompt(
     category_weights: dict[str, float],
     brand_name: str = "",
     brand_description: str = "",
+    topic_guidance: str = "",
 ) -> str:
     category_list = ", ".join(categories)
     channel = _channel_phrase(brand_name, brand_description)
+    guidance = " ".join((topic_guidance or "").split())
+    guidance_text = f" Channel guidance: {guidance}" if guidance else ""
     return (
         f"Generate exactly {count} candidate short-form video topic ideas for {channel} "
         "(15-35 second videos, no on-camera talent, text/voiceover only). "
@@ -204,6 +207,7 @@ def _build_prompt(
         "Score every field honestly and independently - vary the scores realistically "
         "instead of giving every idea similar numbers."
         f"{_category_weight_hint(category_weights)}"
+        f"{guidance_text}"
     )
 
 
@@ -238,6 +242,7 @@ def generate_topics(
         category_weights,
         config.brand.name,
         config.brand.description,
+        config.content.topic_guidance,
     )
 
     try:

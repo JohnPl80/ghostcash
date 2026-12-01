@@ -44,6 +44,15 @@ human_approval_mode:
 
 content:
   topics_per_run: 12
+  # Topic steering (2026-12-01 YouTube Trends research): people search the
+  # word "Stoic" itself - "stoic quotes", "stoic wisdom", "stoic mindset",
+  # "stoic meditation", "stoic journal" - more than the authors' names.
+  topic_guidance: >-
+    Phrase ideas the way people search: when the author is a Stoic (Seneca,
+    Marcus Aurelius, Epictetus), put the word "Stoic" in the idea, e.g.
+    "A Stoic mindset for a bad morning (Marcus Aurelius)", "Stoic wisdom on
+    wasted time (Seneca)", "A two-minute Stoic evening review". About half
+    the ideas use a Stoic author; the rest use the other classic authors.
   # Small batches: the free voice allowance (about 10 videos a day) is shared
   # with Shortcut Club, which always runs first.
   content_per_run: 3
@@ -76,6 +85,9 @@ content:
     with ONE small, concrete thing the viewer can do today. Calm, warm and
     grounded tone - no hype, no shouting, no "this will change your life".
     No medical, mental-health, money or success promises.
+    When the author is Seneca, Marcus Aurelius or Epictetus, use the word
+    "Stoic" in the hook or the caption (for example "Stoic wisdom" or "a
+    Stoic habit").
   required_mentions:
     - Seneca
     - Marcus Aurelius

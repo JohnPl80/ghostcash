@@ -42,6 +42,18 @@ human_approval_mode:
 
 content:
   topics_per_run: 12
+  # Topic steering (2026-12-01 YouTube Trends research): on YouTube tarot is
+  # searched about six times more than horoscopes, almost always per sign
+  # ("Scorpio tarot", "Leo tarot"), so titles lead with the sign's name.
+  topic_guidance: >-
+    About one idea in three is one zodiac sign and its traditional tarot card
+    (Aries - The Emperor, Taurus - The Hierophant, Gemini - The Lovers,
+    Cancer - The Chariot, Leo - Strength, Virgo - The Hermit, Libra - Justice,
+    Scorpio - Death, Sagittarius - Temperance, Capricorn - The Devil,
+    Aquarius - The Star, Pisces - The Moon): what the card shows and what it
+    traditionally stands for. Start every idea about a sign with the sign's
+    name, e.g. "Scorpio and the Death card: ...". Spread ideas across all
+    twelve signs over time. Never a reading or prediction for the viewer.
   content_per_run: 3
   # Shop live since 2026-11-28 (aetherians.gumroad.com, free sampler first in
   # the Instagram and YouTube links). Owner asked for a catchy "link in bio"
@@ -67,7 +79,9 @@ content:
     tradition or meaning people give it, clearly framed as tradition ("in
     astrology", "in crystal practice", "the Greeks told"), never as proven
     fact. End with one small, pleasant thing to try (look for the
-    constellation tonight, hold the stone to the light). Warm, wondering,
+    constellation tonight, hold the stone to the light). For a tarot card,
+    describe what is drawn on it and its traditional meaning ("in tarot
+    tradition"), never a reading for the viewer. Warm, wondering,
     unhurried tone. No predictions about the viewer's future, no health,
     healing, money or love promises, no fear.
   forbidden_phrases:

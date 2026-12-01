@@ -4,6 +4,8 @@
 categories:
   - key: ZODIAC
     label: "Zodiac signs: their symbols, myths and traditional meanings"
+  - key: TAROT
+    label: "Tarot cards and the zodiac sign each one belongs to"
   - key: CRYSTALS
     label: "Crystals and stones: what they are made of and what they stand for"
   - key: CONSTELLATIONS

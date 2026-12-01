@@ -82,6 +82,17 @@ publishing:
 # Topic/content generation quotas and quality control (sections 11, 13-15).
 content:
   topics_per_run: 20
+  # Topic steering (2026-12-01 YouTube Trends research): the biggest steady
+  # YouTube searches start "how to use", "how to change", "how to get"; AI is
+  # searched mostly as "AI tools", "how to use AI" and "AI agents" (rising).
+  topic_guidance: >-
+    Favour practical tips phrased the way people search on YouTube: "how to
+    use ...", "how to change ...", "how to turn off ...", "how to get ...",
+    for Windows, iPhone, Android, Excel, Google and other everyday free tools.
+    For AI, favour hands-on "how to use AI tools" tips (ChatGPT, Claude,
+    Gemini, Copilot, AI agents) that a viewer can try in a minute, rather
+    than AI news or opinions. Each idea is one specific task with one clear
+    result.
   content_per_run: 5
   max_script_words: 90
   min_unique_word_ratio: 0.5

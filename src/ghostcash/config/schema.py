@@ -167,6 +167,12 @@ class ContentConfig:
     # what every video must contain). Empty = none.
     writing_guidance: str = ""
 
+    # Extra rules for this channel, added to the topic prompt (which kinds of
+    # ideas to favour, how people search for them). Category labels never
+    # reach the AI - only the keys do - so this is where topic steering goes.
+    # Empty = none.
+    topic_guidance: str = ""
+
     # When not empty, every script must name at least one of these (for
     # example the authors a quotes channel may quote); a draft that names none
     # of them is rejected. Matching ignores case.
