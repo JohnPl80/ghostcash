@@ -67,12 +67,21 @@ def count_awaiting_publication(conn: sqlite3.Connection) -> int:
     not yet sent) counts. Content whose posts all went out, failed, or
     were deleted in Buffer (retired to REJECTED by the analytics job) does
     not.
+
+    A scheduled post whose time slot passed more than an hour ago has gone
+    out, even if the analytics job has not confirmed it yet - it confirms
+    at most a few posts per run to stay inside Buffer's API allowance, so
+    confirmation can lag by days. Those posts do not count either
+    (regression 2026-12-01: the queue claimed a week of runway while Buffer
+    held four posts). Drafts and posts with no recorded time still count.
     """
     return int(
         conn.execute(
             "SELECT COUNT(*) FROM content c WHERE c.status = 'SCHEDULED' AND EXISTS ("
             "SELECT 1 FROM published_posts pp WHERE pp.content_id = c.id "
-            "AND pp.status IN ('DRAFT', 'SCHEDULED'))"
+            "AND (pp.status = 'DRAFT' OR (pp.status = 'SCHEDULED' AND ("
+            "pp.scheduled_at IS NULL OR julianday(pp.scheduled_at) IS NULL "
+            "OR julianday(pp.scheduled_at) > julianday('now') - 1.0 / 24))))"
         ).fetchone()[0]
     )
 

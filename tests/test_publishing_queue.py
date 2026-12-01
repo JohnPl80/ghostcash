@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import UTC
+
 from ghostcash.config.schema import Config
 from ghostcash.publishing.queue import get_queue_status
 
@@ -155,3 +157,30 @@ def test_queue_below_target_drives_the_nightly_generation_gate(migrated_conn):
 
     _insert_content(migrated_conn, "READY", 1)
     assert get_queue_status(migrated_conn, config).is_below_target is False
+
+
+def _set_due(conn, content_id, iso):
+    conn.execute(
+        "UPDATE published_posts SET scheduled_at = ? WHERE content_id = ?", (iso, content_id)
+    )
+    conn.commit()
+
+
+def test_queue_ignores_scheduled_posts_whose_time_has_passed(migrated_conn):
+    # Regression (2026-12-01): the analytics job confirms at most 20 posts a
+    # run (Buffer API budget), so posts that already went out stayed
+    # SCHEDULED for days. The queue then claimed ~7 days of runway while
+    # Buffer held 4 posts, and the nightly run stopped writing videos.
+    from datetime import datetime, timedelta
+
+    now = datetime.now(UTC)
+    past, future = _insert_scheduled_content(migrated_conn, ["SCHEDULED"], count=2)
+    _set_due(migrated_conn, past, (now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
+    _set_due(migrated_conn, future, (now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
+    assert get_queue_status(migrated_conn, Config()).scheduled_count == 1
+
+
+def test_queue_still_counts_drafts_and_posts_without_a_due_time(migrated_conn):
+    _insert_scheduled_content(migrated_conn, ["DRAFT"])
+    _insert_scheduled_content(migrated_conn, ["SCHEDULED"])  # no scheduled_at recorded
+    assert get_queue_status(migrated_conn, Config()).scheduled_count == 2
