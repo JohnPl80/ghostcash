@@ -46,6 +46,11 @@ content:
   # searched about six times more than horoscopes, almost always per sign
   # ("Scorpio tarot", "Leo tarot"), so titles lead with the sign's name.
   topic_guidance: >-
+    For sounds, tones and frequencies (432 Hz, Solfeggio, singing bowls),
+    tell the history and the tradition - who proposed it, where it comes
+    from, what people say about it - and say plainly that effects on the
+    body or mind are not proven. Never claim calming, healing, stress or
+    brain effects.
     About one idea in three is one zodiac sign and its traditional tarot card
     (Aries - The Emperor, Taurus - The Hierophant, Gemini - The Lovers,
     Cancer - The Chariot, Leo - Strength, Virgo - The Hermit, Libra - Justice,
@@ -85,6 +90,15 @@ content:
     unhurried tone. No predictions about the viewer's future, no health,
     healing, money or love promises, no fear.
   forbidden_phrases:
+    - nervous system
+    - brainwave
+    - brain waves
+    - mental fog
+    - brain fog
+    - stress relief
+    - lowers stress
+    - reduces stress
+    - cortisol
     - cure
     - cures
     - heal
