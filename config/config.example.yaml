@@ -82,17 +82,22 @@ publishing:
 # Topic/content generation quotas and quality control (sections 11, 13-15).
 content:
   topics_per_run: 20
-  # Topic steering (2026-12-01 YouTube Trends research): the biggest steady
+  # Topic steering (2026-12-01 YouTube Trends research; money/career share
+  # raised 2026-12-06 after the channel report): the biggest steady
   # YouTube searches start "how to use", "how to change", "how to get"; AI is
   # searched mostly as "AI tools", "how to use AI" and "AI agents" (rising).
   topic_guidance: >-
-    Favour practical tips phrased the way people search on YouTube: "how to
-    use ...", "how to change ...", "how to turn off ...", "how to get ...",
-    for Windows, iPhone, Android, Excel, Google and other everyday free tools.
-    For AI, favour hands-on "how to use AI tools" tips (ChatGPT, Claude,
-    Gemini, Copilot, AI agents) that a viewer can try in a minute, rather
-    than AI news or opinions. Each idea is one specific task with one clear
-    result.
+    About half the ideas are money and career tips, because they are this
+    channel's only two hits (a salary negotiation technique, 1,151 views; a
+    free alternative to Microsoft Office, 963 views): free alternatives to
+    paid software and subscriptions, ways to cut a specific bill or fee,
+    salary and job-search techniques, and smart money habits - each with a
+    concrete, checkable saving or result. The rest are practical tips phrased
+    the way people search on YouTube: "how to use ...", "how to change ...",
+    "how to turn off ...", for Windows, iPhone, Android, Excel and other
+    everyday free tools, and hands-on "how to use AI tools" tips (ChatGPT,
+    Claude, Gemini, Copilot) rather than AI news. Each idea is one specific
+    task with one clear result. Never invented savings figures.
   content_per_run: 5
   max_script_words: 90
   min_unique_word_ratio: 0.5

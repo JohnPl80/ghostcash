@@ -74,3 +74,33 @@ def find_near_duplicate(
             return int(row["id"])
 
     return None
+
+
+TOPIC_TEXT_THRESHOLD = 0.88  # character-level likeness
+TOPIC_WORDS_THRESHOLD = 0.8  # share of shared words
+
+
+def is_similar_topic(a: str, b: str) -> bool:
+    """True when two topic lines say the same thing in near-identical words.
+
+    Compares normalized text, and the share of shared words, so a reworded
+    repeat ("...your crystals in tap water" / "...crystals in tap water") is
+    caught while two different ideas on the same subject are not.
+    """
+    na, nb = normalize_text(a), normalize_text(b)
+    if not na or not nb:
+        return False
+    if difflib.SequenceMatcher(None, na, nb).ratio() >= TOPIC_TEXT_THRESHOLD:
+        return True
+    wa, wb = set(na.split()), set(nb.split())
+    return len(wa & wb) / len(wa | wb) >= TOPIC_WORDS_THRESHOLD
+
+
+def recent_made_topics(conn: sqlite3.Connection, window: int = 300) -> list[str]:
+    """Topics already turned into videos, most recent first."""
+    rows = conn.execute(
+        "SELECT topic FROM content WHERE topic IS NOT NULL AND topic != '' "
+        "ORDER BY id DESC LIMIT ?",
+        (window,),
+    ).fetchall()
+    return [str(r["topic"]) for r in rows]

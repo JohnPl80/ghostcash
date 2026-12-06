@@ -24,6 +24,7 @@ from typing import Any
 from ghostcash.ai.base import AIProvider, AIProviderError
 from ghostcash.ai.budget import UsageTracker
 from ghostcash.config.schema import Config
+from ghostcash.content.duplicates import is_similar_topic, recent_made_topics
 from ghostcash.content.quality import evaluate_content
 from ghostcash.content.script_cleanup import strip_repeated_hook_and_cta
 from ghostcash.models.content import Content
@@ -245,12 +246,25 @@ def select_candidate_topics(conn: sqlite3.Connection, limit: int) -> list[Topic]
     _mark_topic_used), so it's automatically retried next run without
     any extra bookkeeping.
     """
+    made = recent_made_topics(conn)
+    picked: list[Topic] = []
     rows = conn.execute(
-        "SELECT * FROM topics WHERE status = 'CANDIDATE' "
-        "ORDER BY overall_score DESC, id ASC LIMIT ?",
-        (limit,),
+        "SELECT * FROM topics WHERE status = 'CANDIDATE' ORDER BY overall_score DESC, id ASC"
     ).fetchall()
-    return [Topic.from_row(row) for row in rows]
+    for row in rows:
+        topic = Topic.from_row(row)
+        # A candidate that repeats a topic already made (or one picked just
+        # above) is retired, so it is never made twice (regression 2026-12-06).
+        if any(is_similar_topic(topic.topic, t) for t in made) or any(
+            is_similar_topic(topic.topic, p.topic) for p in picked
+        ):
+            conn.execute("UPDATE topics SET status = 'REJECTED' WHERE id = ?", (topic.id,))
+            conn.commit()
+            continue
+        picked.append(topic)
+        if len(picked) >= limit:
+            break
+    return picked
 
 
 def _insert_content(conn: sqlite3.Connection, content: Content, draft: GeneratedDraft) -> None:

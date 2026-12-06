@@ -27,6 +27,7 @@ import yaml
 
 from ghostcash.ai.base import AIProvider, AIProviderError
 from ghostcash.config.schema import Config, ScoringWeights
+from ghostcash.content.duplicates import is_similar_topic, recent_made_topics
 from ghostcash.models.topic import FRESHNESS_VALUES, Topic
 from ghostcash.optimization.weights import get_category_weights
 from ghostcash.scoring.opportunity import compute_opportunity_score
@@ -192,11 +193,18 @@ def _build_prompt(
     brand_name: str = "",
     brand_description: str = "",
     topic_guidance: str = "",
+    made_topics: list[str] | None = None,
 ) -> str:
     category_list = ", ".join(categories)
     channel = _channel_phrase(brand_name, brand_description)
     guidance = " ".join((topic_guidance or "").split())
     guidance_text = f" Channel guidance: {guidance}" if guidance else ""
+    made = [t.strip() for t in (made_topics or []) if t and t.strip()][:40]
+    made_text = (
+        " Already made on this channel - do not repeat or reword these: " + "; ".join(made) + "."
+        if made
+        else ""
+    )
     return (
         f"Generate exactly {count} candidate short-form video topic ideas for {channel} "
         "(15-35 second videos, no on-camera talent, text/voiceover only). "
@@ -208,6 +216,7 @@ def _build_prompt(
         "instead of giving every idea similar numbers."
         f"{_category_weight_hint(category_weights)}"
         f"{guidance_text}"
+        f"{made_text}"
     )
 
 
@@ -236,6 +245,7 @@ def generate_topics(
     categories = load_categories(categories_path)
     schema = _response_schema(categories)
     category_weights = get_category_weights(conn)
+    made_topics = recent_made_topics(conn)
     prompt = _build_prompt(
         categories,
         requested_count,
@@ -243,6 +253,7 @@ def generate_topics(
         config.brand.name,
         config.brand.description,
         config.content.topic_guidance,
+        made_topics,
     )
 
     try:
@@ -260,6 +271,12 @@ def generate_topics(
     for raw in raw_topics:
         topic = _try_build_topic(raw, weights)
         if topic is None:
+            continue
+        # Regression 2026-12-06: a topic already made (or proposed twice in
+        # one batch) was made again, and YouTube gave the repeat 0 views.
+        if any(is_similar_topic(topic.topic, t) for t in made_topics) or any(
+            is_similar_topic(topic.topic, t.topic) for t in inserted
+        ):
             continue
         _insert_topic(conn, topic)
         inserted.append(topic)
