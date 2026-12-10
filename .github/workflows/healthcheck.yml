@@ -30,7 +30,7 @@ jobs:
   health:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # DO NOT add or remove paths in this list (here or in the matching save
       # step, in any workflow). GitHub ties each saved copy to the exact list
@@ -71,7 +71,7 @@ jobs:
           echo "[WARN] NO SAVED DATABASE FOUND - stopping so an empty database is never saved over the real one."
           exit 1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 

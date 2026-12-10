@@ -21,7 +21,7 @@ jobs:
   stats:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # DO NOT add or remove paths in this list (in any workflow). GitHub ties
       # each saved copy to the exact list of folders; change the list and every
@@ -43,7 +43,7 @@ jobs:
           echo "::warning title=No saved database::No saved GhostCash database was found, so these statistics are EMPTY. That is normal only for the very first run ever."
           echo "[WARN] NO SAVED DATABASE FOUND - the statistics below come from an empty database."
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
