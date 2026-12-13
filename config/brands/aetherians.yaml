@@ -62,6 +62,22 @@ content:
     twelve signs over time. Never a reading or prediction for the viewer.
     At most one moon idea per batch (moon videos get the fewest views);
     favour sound, crystals and zodiac, the strongest subjects.
+  # Each sign + card pair takes one turn; a pair is not made again until all
+  # twelve have had theirs (2026-12-13: Aries/Emperor and Gemini/Lovers were
+  # each made twice while other signs waited).
+  topic_rotation:
+    - [Aries, Emperor]
+    - [Taurus, Hierophant]
+    - [Gemini, Lovers]
+    - [Cancer, Chariot]
+    - [Leo, Strength]
+    - [Virgo, Hermit]
+    - [Libra, Justice]
+    - [Scorpio, Death]
+    - [Sagittarius, Temperance]
+    - [Capricorn, Devil]
+    - [Aquarius, Star]
+    - [Pisces, Moon]
   content_per_run: 3
   # Shop live since 2026-11-28 (aetherians.gumroad.com, free sampler first in
   # the Instagram and YouTube links). Owner asked for a catchy "link in bio"

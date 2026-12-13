@@ -27,7 +27,13 @@ import yaml
 
 from ghostcash.ai.base import AIProvider, AIProviderError
 from ghostcash.config.schema import Config, ScoringWeights
-from ghostcash.content.duplicates import is_similar_topic, recent_made_topics
+from ghostcash.content.duplicates import (
+    is_similar_topic,
+    recent_made_topics,
+    rotation_add,
+    rotation_blocks,
+    rotation_used,
+)
 from ghostcash.models.topic import FRESHNESS_VALUES, Topic
 from ghostcash.optimization.weights import get_category_weights
 from ghostcash.scoring.opportunity import compute_opportunity_score
@@ -194,6 +200,7 @@ def _build_prompt(
     brand_description: str = "",
     topic_guidance: str = "",
     made_topics: list[str] | None = None,
+    rotation_waiting: list[str] | None = None,
 ) -> str:
     category_list = ", ".join(categories)
     channel = _channel_phrase(brand_name, brand_description)
@@ -203,6 +210,13 @@ def _build_prompt(
     made_text = (
         " Already made on this channel - do not repeat or reword these: " + "; ".join(made) + "."
         if made
+        else ""
+    )
+    waiting = [w for w in (rotation_waiting or []) if w]
+    rotation_text = (
+        " Only these still have a turn in this round, so any idea from that rotation"
+        " must use one of them: " + "; ".join(waiting) + "."
+        if waiting
         else ""
     )
     return (
@@ -217,6 +231,7 @@ def _build_prompt(
         f"{_category_weight_hint(category_weights)}"
         f"{guidance_text}"
         f"{made_text}"
+        f"{rotation_text}"
     )
 
 
@@ -246,6 +261,9 @@ def generate_topics(
     schema = _response_schema(categories)
     category_weights = get_category_weights(conn)
     made_topics = recent_made_topics(conn)
+    groups = config.content.topic_rotation
+    used = rotation_used(made_topics, groups)
+    waiting = [" and ".join(g) for i, g in enumerate(groups) if i not in used]
     prompt = _build_prompt(
         categories,
         requested_count,
@@ -254,6 +272,7 @@ def generate_topics(
         config.brand.description,
         config.content.topic_guidance,
         made_topics,
+        waiting if groups else None,
     )
 
     try:
@@ -278,6 +297,10 @@ def generate_topics(
             is_similar_topic(topic.topic, t.topic) for t in inserted
         ):
             continue
+        # A rotation group that already had its turn this round waits.
+        if rotation_blocks(topic.topic, used, groups):
+            continue
+        used = rotation_add(topic.topic, used, groups)
         _insert_topic(conn, topic)
         inserted.append(topic)
 

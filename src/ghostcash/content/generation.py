@@ -24,7 +24,13 @@ from typing import Any
 from ghostcash.ai.base import AIProvider, AIProviderError
 from ghostcash.ai.budget import UsageTracker
 from ghostcash.config.schema import Config
-from ghostcash.content.duplicates import is_similar_topic, recent_made_topics
+from ghostcash.content.duplicates import (
+    is_similar_topic,
+    recent_made_topics,
+    rotation_add,
+    rotation_blocks,
+    rotation_used,
+)
 from ghostcash.content.quality import evaluate_content
 from ghostcash.content.script_cleanup import strip_repeated_hook_and_cta
 from ghostcash.models.content import Content
@@ -238,7 +244,9 @@ def generate_draft_for_topic(
         raise ContentGenerationError(f"AI response missing/invalid fields: {exc}") from exc
 
 
-def select_candidate_topics(conn: sqlite3.Connection, limit: int) -> list[Topic]:
+def select_candidate_topics(
+    conn: sqlite3.Connection, limit: int, rotation: list[list[str]] | None = None
+) -> list[Topic]:
     """Best not-yet-used topics, highest opportunity score first.
 
     Only CANDIDATE topics are selected - a topic whose content
@@ -247,6 +255,8 @@ def select_candidate_topics(conn: sqlite3.Connection, limit: int) -> list[Topic]
     any extra bookkeeping.
     """
     made = recent_made_topics(conn)
+    groups = rotation or []
+    used = rotation_used(made, groups)
     picked: list[Topic] = []
     rows = conn.execute(
         "SELECT * FROM topics WHERE status = 'CANDIDATE' ORDER BY overall_score DESC, id ASC"
@@ -261,6 +271,11 @@ def select_candidate_topics(conn: sqlite3.Connection, limit: int) -> list[Topic]
             conn.execute("UPDATE topics SET status = 'REJECTED' WHERE id = ?", (topic.id,))
             conn.commit()
             continue
+        # Its rotation group already had a turn this round: keep it as a
+        # candidate for a later round instead of making it now.
+        if rotation_blocks(topic.topic, used, groups):
+            continue
+        used = rotation_add(topic.topic, used, groups)
         picked.append(topic)
         if len(picked) >= limit:
             break
@@ -337,7 +352,7 @@ def generate_scripts(
     if requested_count < 1:
         return []
 
-    topics = select_candidate_topics(conn, requested_count)
+    topics = select_candidate_topics(conn, requested_count, config.content.topic_rotation)
     if not topics:
         return []
 

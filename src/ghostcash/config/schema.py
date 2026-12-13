@@ -173,6 +173,11 @@ class ContentConfig:
     # Empty = none.
     topic_guidance: str = ""
 
+    # Groups of words that take turns, e.g. [["Aries", "Emperor"], ...]. A topic
+    # naming every word of a group uses it; a used group is not made again
+    # until every group has had a turn. Empty = no rotation.
+    topic_rotation: list[list[str]] = field(default_factory=list)
+
     # When not empty, every script must name at least one of these (for
     # example the authors a quotes channel may quote); a draft that names none
     # of them is rejected. Matching ignores case.

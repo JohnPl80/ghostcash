@@ -104,3 +104,51 @@ def recent_made_topics(conn: sqlite3.Connection, window: int = 300) -> list[str]
         (window,),
     ).fetchall()
     return [str(r["topic"]) for r in rows]
+
+
+# ---------------------------------------------------------------------------
+# Topic rotation (content.topic_rotation)
+#
+# A channel can list groups of words, e.g. [["Aries", "Emperor"], ...]. A topic
+# that names every word of a group "uses" that group. Once a group has been
+# used, no other topic using it is made until every group has had a turn; then
+# a new round starts. Regression 2026-12-13: Aetherians made "Aries and The
+# Emperor" and "Gemini and The Lovers" twice each while other signs waited.
+# ---------------------------------------------------------------------------
+
+
+def _has_word(text: str, word: str) -> bool:
+    return re.search(rf"\b{re.escape(word.lower())}\b", text.lower()) is not None
+
+
+def rotation_groups_in(text: str, groups: list[list[str]]) -> set[int]:
+    """Indexes of the groups whose words all appear in `text` (whole words, any case)."""
+    found: set[int] = set()
+    for i, words in enumerate(groups):
+        cleaned = [w for w in words if w and w.strip()]
+        if cleaned and all(_has_word(text, w.strip()) for w in cleaned):
+            found.add(i)
+    return found
+
+
+def rotation_used(made_topics: list[str], groups: list[list[str]]) -> set[int]:
+    """Groups already used in the current round.
+
+    `made_topics` is newest first; the rounds are replayed oldest first, a new
+    round starting each time every group has had a turn.
+    """
+    used: set[int] = set()
+    for text in reversed(made_topics):
+        used = rotation_add(text, used, groups)
+    return used
+
+
+def rotation_blocks(topic: str, used: set[int], groups: list[list[str]]) -> bool:
+    """True if `topic` uses a group that already had its turn this round."""
+    return bool(rotation_groups_in(topic, groups) & used)
+
+
+def rotation_add(topic: str, used: set[int], groups: list[list[str]]) -> set[int]:
+    """`used` after `topic` is made; starts a new round once every group had a turn."""
+    new = used | rotation_groups_in(topic, groups)
+    return set() if groups and len(new) >= len(groups) else new

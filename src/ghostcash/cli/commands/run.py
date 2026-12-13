@@ -142,7 +142,9 @@ def run(args: argparse.Namespace) -> int:
     # called here purely to report "Topics selected" - generate_scripts()
     # below re-runs the identical read internally to do the real work,
     # which is safe (it's a plain SELECT, nothing changed in between).
-    topics_selected = len(select_candidate_topics(conn, content_count))
+    topics_selected = len(
+        select_candidate_topics(conn, content_count, config.content.topic_rotation)
+    )
     try:
         content_items = generate_scripts(
             provider, conn, config, count=content_count, usage_tracker=usage_tracker
