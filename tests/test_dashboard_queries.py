@@ -291,6 +291,34 @@ def test_get_system_status_flags_pending_approval_and_failed_jobs(migrated_conn,
     assert any("failed job" in item for item in status.attention_items)
 
 
+def test_system_status_ignores_old_failed_jobs(migrated_conn, tmp_path):
+    # Regression 2026-12-16: weeks-old, already-recovered failures kept the
+    # owner's status at ATTENTION REQUIRED forever.
+    from datetime import timedelta
+
+    old = (datetime.now(UTC) - timedelta(days=10)).isoformat()
+    new = (datetime.now(UTC) - timedelta(hours=3)).isoformat()
+    migrated_conn.execute(
+        "INSERT INTO jobs (job_type, status, error, started_at, finished_at) "
+        "VALUES ('generate_topics', 'FAILED', 'Gemini 503', ?, ?)",
+        (old, old),
+    )
+    migrated_conn.commit()
+    status = get_system_status(migrated_conn, Config(), str(tmp_path / "x.db"))
+    assert not any("failed job" in item for item in status.attention_items)
+
+    migrated_conn.execute(
+        "INSERT INTO jobs (job_type, status, error, started_at, finished_at) "
+        "VALUES ('publish_content', 'FAILED', 'Buffer down', ?, ?)",
+        (new, new),
+    )
+    migrated_conn.commit()
+    status = get_system_status(migrated_conn, Config(), str(tmp_path / "x.db"))
+    assert any("1 failed job(s) in the last" in item for item in status.attention_items)
+    # The full list (Jobs page, report) still shows both.
+    assert len(get_failed_jobs(migrated_conn)) == 2
+
+
 def test_get_system_status_flags_low_queue(migrated_conn, tmp_path):
     # No READY/SCHEDULED content at all -> 0 days remaining, always below
     # both thresholds for a brand new, empty database.

@@ -63,6 +63,11 @@ jobs:
           } | tee backups.txt
           scripts/emit_notices.sh "Saved backups" backups.txt
 
+      - name: "Topic repeat check preview (all channels)"
+        continue-on-error: true
+        run: |
+          python scripts/topic_repeat_preview.py data/ghostcash.db data/backups/brands/*/ghostcash.db | tee repeats.txt
+
       - name: "Shortcut Club: statistics"
         continue-on-error: true
         run: |

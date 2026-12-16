@@ -93,7 +93,56 @@ def is_similar_topic(a: str, b: str) -> bool:
     if difflib.SequenceMatcher(None, na, nb).ratio() >= TOPIC_TEXT_THRESHOLD:
         return True
     wa, wb = set(na.split()), set(nb.split())
-    return len(wa & wb) / len(wa | wb) >= TOPIC_WORDS_THRESHOLD
+    if len(wa & wb) / len(wa | wb) >= TOPIC_WORDS_THRESHOLD:
+        return True
+    return same_key_words(a, b)
+
+
+# Same idea, different wording (regression 2026-12-16: "Why Scorpio's ancient
+# symbol was actually an eagle" was made again as "Why Scorpio's original
+# symbol was an eagle and what it ..."; YouTube gave the repeat 0 views).
+# Two topics repeat when they share at least TOPIC_KEY_MIN_SHARED key words and
+# those make up at least TOPIC_KEY_SHARE of the shorter topic's key words.
+TOPIC_KEY_MIN_SHARED = 3
+TOPIC_KEY_SHARE = 0.75
+
+_FILLER_WORDS = frozenset(
+    """
+    a an the and or but nor of to in on at by for from with without into onto over
+    under about as is are was were be been being it its this that these those there
+    here than then so if not no do does did done can could will would should may
+    might must you your yours we our us they their them he his she her i me my
+    who whom whose what which why how when where while
+    actually really truly simply just very more most less least all any every each
+    some many much few one two three four five first new old real true
+    secret secrets hidden simple easy quick fast best better ultimate exact
+    way ways thing things reason reasons truth fact facts trick tricks tip tips
+    use using used make making makes get getting gets
+    turn off set setting settings change stop enable disable
+    """.split()
+)
+
+
+def _stem(word: str) -> str:
+    if len(word) > 5 and word.endswith("ies"):  # stories -> story, not aries -> ary
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def topic_key_words(text: str) -> set[str]:
+    """The words that carry a topic's idea: no filler, no 2-letter words, plurals folded."""
+    words = normalize_text(text.replace("'s ", " ").replace("’s ", " ")).split()
+    return {_stem(w) for w in words if len(w) > 2 and w not in _FILLER_WORDS}
+
+
+def same_key_words(a: str, b: str) -> bool:
+    ka, kb = topic_key_words(a), topic_key_words(b)
+    shared = len(ka & kb)
+    if shared < TOPIC_KEY_MIN_SHARED:
+        return False
+    return shared / min(len(ka), len(kb)) >= TOPIC_KEY_SHARE
 
 
 def recent_made_topics(conn: sqlite3.Connection, window: int = 300) -> list[str]:

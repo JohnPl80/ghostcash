@@ -169,11 +169,31 @@ def get_top_products(conn: sqlite3.Connection, limit: int = 10) -> list[sqlite3.
 # -- Jobs (section 37, 40) -------------------------------------------------------
 
 
-def get_failed_jobs(conn: sqlite3.Connection, limit: int = 10) -> list[sqlite3.Row]:
+# The owner's status only lists failures this recent. A failure older than this
+# has either been fixed or would have failed again since (2026-12-16: the
+# status stayed "ATTENTION REQUIRED" for weeks over old, already-recovered
+# failures, because it listed the last 5 failures ever).
+ATTENTION_FAILED_JOB_DAYS = 2
+
+
+def get_failed_jobs(
+    conn: sqlite3.Connection, limit: int = 10, since_days: float | None = None
+) -> list[sqlite3.Row]:
+    """Most recent failed jobs; with `since_days`, only those that failed in
+    that many days (a job without a time counts as recent)."""
+    where = "status = 'FAILED'"
+    params: list[object] = []
+    if since_days is not None:
+        where += (
+            " AND (COALESCE(finished_at, started_at) IS NULL"
+            " OR julianday(COALESCE(finished_at, started_at)) >= julianday('now') - ?)"
+        )
+        params.append(since_days)
+    params.append(limit)
     return conn.execute(
         "SELECT id, job_type, attempt, started_at, finished_at, error "
-        "FROM jobs WHERE status = 'FAILED' ORDER BY id DESC LIMIT ?",
-        (limit,),
+        f"FROM jobs WHERE {where} ORDER BY id DESC LIMIT ?",
+        params,
     ).fetchall()
 
 
@@ -288,10 +308,11 @@ def get_system_status(conn: sqlite3.Connection, config: Config, db_path: str) ->
         noun = "opportunity" if pending == 1 else "opportunities"
         items.append(f"{pending} product {noun} awaiting approval - run `ghostcash products list`.")
 
-    recent_failed = get_failed_jobs(conn, limit=5)
+    recent_failed = get_failed_jobs(conn, limit=5, since_days=ATTENTION_FAILED_JOB_DAYS)
     if recent_failed:
         items.append(
-            f"{len(recent_failed)} recent failed job(s) - see the Jobs page or `ghostcash health`."
+            f"{len(recent_failed)} failed job(s) in the last {ATTENTION_FAILED_JOB_DAYS} days"
+            " - see the Jobs page or `ghostcash health`."
         )
 
     return SystemStatus(attention_items=items)

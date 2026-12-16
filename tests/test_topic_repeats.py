@@ -86,3 +86,27 @@ def test_generation_drops_repeats_of_made_topics_and_within_batch(migrated_conn)
     got = [t.topic for t in generate_topics(ai, migrated_conn, Config(), count=3)]
     assert got == ["How to use Claude to summarise a PDF"]
     assert "How to turn off Windows startup apps" in ai.prompt
+
+
+def test_same_idea_in_different_words_is_a_repeat():
+    # Regression 2026-12-16: made twice; YouTube gave the second 0 views.
+    assert is_similar_topic(
+        "Why Scorpio's ancient symbol was actually an eagle",
+        "Why Scorpio's original symbol was an eagle and what it means for the sign",
+    )
+
+
+def test_different_ideas_on_one_subject_are_not_repeats():
+    assert not is_similar_topic(
+        "How to negotiate a higher salary using the bracket technique",
+        "How to use ChatGPT voice mode to negotiate your salary with confidence",
+    )
+    assert not is_similar_topic(
+        "Seneca on why busy people are actually wasting their lives",
+        "Seneca on why being busy all day does not mean you have a purpose",
+    )
+    # Sign + card pairs take turns through content.topic_rotation instead.
+    assert not is_similar_topic(
+        "Aries and The Emperor card: what the fiery ram shares with the throne",
+        "Aries and the Emperor card: the history of its imagery",
+    )
