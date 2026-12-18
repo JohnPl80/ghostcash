@@ -305,6 +305,14 @@ class BufferPublisher(Publisher):
     ) -> list[dict[str, Any]]:
         return self._get_posts_by_status(organization_id, "sent", channel_ids)
 
+    def get_posts_with_status(
+        self, organization_id: str, status: str, channel_ids: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Posts in one of Buffer's states (`error`, `draft`, `sent`...). Buffer's
+        guide names the lifecycle: scheduled -> sent, or error when a post could
+        not be published (e.g. the channel was disconnected)."""
+        return self._get_posts_by_status(organization_id, status, channel_ids)
+
     def _get_posts_by_status(
         self, organization_id: str, status: str, channel_ids: list[str] | None
     ) -> list[dict[str, Any]]:

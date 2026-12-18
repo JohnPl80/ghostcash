@@ -78,6 +78,9 @@ def run(args: argparse.Namespace) -> int:
             print(f"    last goes out:  {_format_due(queue.due_times[-1])}")
 
     print()
+    _print_health(publisher, organization_id, channels)
+
+    print()
     if publisher.scheduled_status:
         print(f"Buffer's name for a queued post: '{publisher.scheduled_status}'.")
     print(
@@ -91,3 +94,50 @@ def run(args: argparse.Namespace) -> int:
     )
     print("Compare the counts above with Buffer's calendar before relying on them.")
     return 0
+
+
+ERROR_POSTS_SHOWN = 5
+
+
+def _print_health(
+    publisher: BufferPublisher, organization_id: str, channels: list[dict]
+) -> None:
+    """Buffer health: is each channel connected, and did any post fail?
+
+    Read-only: two extra queries (failed posts, drafts) per account."""
+    names = {
+        str(c["id"]): str(c.get("displayName") or c.get("name") or c["id"]) for c in channels
+    }
+    print("Buffer health")
+    print("=" * 48)
+    for channel in channels:
+        problems = [
+            label
+            for key, label in (
+                ("isDisconnected", "DISCONNECTED - reconnect it in Buffer"),
+                ("isLocked", "LOCKED - check the plan or channel in Buffer"),
+                ("isQueuePaused", "queue PAUSED in Buffer"),
+            )
+            if channel.get(key)
+        ]
+        state = "; ".join(problems) if problems else "connected"
+        print(f"{names[str(channel['id'])]} ({channel.get('service')}): {state}")
+
+    ids = list(names)
+    for status, title in (("error", "Failed posts"), ("draft", "Drafts")):
+        try:
+            posts = publisher.get_posts_with_status(organization_id, status, ids)
+        except PublisherError as exc:
+            print(f"{title}: could not read ({exc})")
+            continue
+        print(f"{title}: {len(posts)}")
+        if status != "error":
+            for name in sorted({names.get(str(p.get("channelId")), "?") for p in posts}):
+                count = sum(1 for p in posts if names.get(str(p.get("channelId"))) == name)
+                print(f"    {name}: {count}")
+            continue
+        newest = sorted(posts, key=lambda p: str(p.get("dueAt") or ""), reverse=True)
+        for post in newest[:ERROR_POSTS_SHOWN]:
+            text = " ".join(str(post.get("text") or "").split())[:60]
+            due = _format_due(str(post.get("dueAt") or "")) if post.get("dueAt") else "no time"
+            print(f"    {due}  {names.get(str(post.get('channelId')), '?')}: {text}")
