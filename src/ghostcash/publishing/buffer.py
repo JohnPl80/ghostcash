@@ -347,7 +347,7 @@ class BufferPublisher(Publisher):
                         }}
                     ) {{
                         edges {{
-                            node {{ id text status dueAt sentAt channelId }}
+                            node {{ id text status dueAt sentAt channelId error {{ message supportUrl }} }}
                         }}
                         pageInfo {{ hasNextPage endCursor }}
                     }}

@@ -492,7 +492,8 @@ def test_buffer_queue_command_reports_buffer_health(project, monkeypatch, capsys
     publisher.get_scheduled_posts.return_value = []
     posts = {
         "error": [{"id": "e1", "channelId": "ch2", "dueAt": "2026-12-17T10:00:00Z",
-                   "text": "Why Scorpio's symbol was an eagle"}],
+                   "text": "Why Scorpio's symbol was an eagle",
+                   "error": {"message": "Video is too long"}}],
         "draft": [{"id": "d1", "channelId": "ch1"}, {"id": "d2", "channelId": "ch1"}],
     }
     publisher.get_posts_with_status.side_effect = lambda org, status, ids: posts[status]
@@ -503,6 +504,7 @@ def test_buffer_queue_command_reports_buffer_health(project, monkeypatch, capsys
     assert "Shortcut Club (youtube): connected" in out
     assert "shortcutclubhq (instagram): DISCONNECTED" in out
     assert "Failed posts: 1" in out
+    assert "1 x shortcutclubhq: Video is too long" in out
     assert "2026-12-17 10:00 UTC  shortcutclubhq: Why Scorpio's symbol was an eagle" in out
     assert "Drafts: 2" in out and "Shortcut Club: 2" in out
 

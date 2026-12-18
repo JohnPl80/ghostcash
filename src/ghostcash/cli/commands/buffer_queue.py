@@ -136,6 +136,14 @@ def _print_health(
                 count = sum(1 for p in posts if names.get(str(p.get("channelId"))) == name)
                 print(f"    {name}: {count}")
             continue
+        reasons: dict[str, int] = {}
+        for post in posts:
+            error = post.get("error") or {}
+            reason = " ".join(str(error.get("message") or "no reason given").split())
+            label = f"{names.get(str(post.get('channelId')), '?')}: {reason}"
+            reasons[label] = reasons.get(label, 0) + 1
+        for label, count in sorted(reasons.items(), key=lambda item: -item[1]):
+            print(f"    {count} x {label}")
         newest = sorted(posts, key=lambda p: str(p.get("dueAt") or ""), reverse=True)
         for post in newest[:ERROR_POSTS_SHOWN]:
             text = " ".join(str(post.get("text") or "").split())[:60]
