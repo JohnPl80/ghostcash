@@ -61,6 +61,7 @@ def run(args: argparse.Namespace) -> int:
     print(
         f"Checked {collection.posts_checked} post(s): "
         f"{collection.posts_marked_sent} newly confirmed sent, "
+        f"{collection.posts_failed} failed in Buffer, "
         f"{collection.metrics_collected} with metrics collected."
     )
     if collection.posts_skipped:

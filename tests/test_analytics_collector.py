@@ -94,6 +94,30 @@ def test_collect_analytics_confirms_sent_post_as_published(migrated_conn):
     assert row["published_at"] == "2026-10-01T00:00:00Z"
 
 
+def test_collect_analytics_marks_buffer_error_post_failed(migrated_conn):
+    # Regression 2026-12-18: YouTube posts refused by Buffer's daily limit
+    # stayed SCHEDULED and later showed up as "published, 0 views".
+    content_id = _insert_content(migrated_conn)
+    platform_id = _insert_platform(migrated_conn)
+    _insert_published_post(migrated_conn, content_id, platform_id, status="SCHEDULED")
+    publisher = _fake_publisher(
+        {
+            "id": "post1",
+            "status": "error",
+            "error": {"message": "The daily posting limit for this channel has been reached!"},
+            "metrics": [],
+        }
+    )
+
+    result = collect_analytics(publisher, migrated_conn)
+
+    assert result.posts_failed == 1 and result.posts_marked_sent == 0
+    row = migrated_conn.execute("SELECT status, error FROM published_posts").fetchone()
+    assert row["status"] == "FAILED"
+    assert "daily posting limit" in row["error"]
+    assert select_trackable_published_posts(migrated_conn) == []
+
+
 def test_collect_analytics_upserts_content_performance_from_metrics(migrated_conn):
     content_id = _insert_content(migrated_conn)
     platform_id = _insert_platform(migrated_conn)

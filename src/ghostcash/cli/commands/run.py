@@ -295,6 +295,7 @@ def _collect_analytics_for_real(conn: sqlite3.Connection, config: Config) -> Non
     print(
         f"Checked {collection.posts_checked} post(s): "
         f"{collection.posts_marked_sent} newly confirmed sent, "
+        f"{collection.posts_failed} failed in Buffer, "
         f"{collection.metrics_collected} with metrics collected. "
         f"Evaluated {len(winner_results)} content item(s) for Winner Score."
     )

@@ -347,7 +347,10 @@ class BufferPublisher(Publisher):
                         }}
                     ) {{
                         edges {{
-                            node {{ id text status dueAt sentAt channelId error {{ message supportUrl }} }}
+                            node {{
+                                id text status dueAt sentAt channelId
+                                error {{ message supportUrl }}
+                            }}
                         }}
                         pageInfo {{ hasNextPage endCursor }}
                     }}
@@ -421,6 +424,7 @@ class BufferPublisher(Publisher):
                     status
                     dueAt
                     sentAt
+                    error { message }
                     metrics { type name value unit }
                     metricsUpdatedAt
                 }

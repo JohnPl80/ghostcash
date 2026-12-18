@@ -52,6 +52,8 @@ _TRACKABLE_STATUSES: tuple[str, ...] = ("SCHEDULED", "DRAFT", "PUBLISHED")
 class CollectionResult:
     posts_checked: int = 0
     posts_marked_sent: int = 0
+    # Posts Buffer reports as `error` (could not be published).
+    posts_failed: int = 0
     metrics_collected: int = 0
     # Tracked posts Buffer no longer has (typically drafts the owner
     # deleted in Buffer to reject them). Skipped, never an error.
@@ -183,6 +185,19 @@ def collect_analytics(
             missing_by_content.setdefault(row["content_id"], set()).add(row["id"])
             continue
         result.posts_checked += 1
+
+        # Buffer could not publish it (2026-12-18: YouTube's daily limit on
+        # Buffer's free plan failed one YouTube post a day for weeks while
+        # GhostCash still counted them as going out). Record it as FAILED
+        # with Buffer's reason so stats and queue counts leave it out.
+        if row["status"] != "FAILED" and str(post.get("status", "")).lower() == "error":
+            reason = str((post.get("error") or {}).get("message") or "Buffer: post failed")
+            conn.execute(
+                "UPDATE published_posts SET status = 'FAILED', error = ? WHERE id = ?",
+                (reason, row["id"]),
+            )
+            result.posts_failed += 1
+            continue
 
         newly_sent = (
             row["status"] in ("SCHEDULED", "DRAFT")
