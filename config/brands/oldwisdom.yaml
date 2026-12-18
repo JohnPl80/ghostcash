@@ -32,7 +32,10 @@ backup:
   backup_dir: data/backups/brands/oldwisdom/backups
 
 publishing:
-  posts_per_day: 2
+  # 1 a day (owner's decision 2026-12-18): Buffer's free plan allows only 1
+  # YouTube Short per channel per 24 h; the 2nd daily YouTube post failed.
+  # Buffer's own posting schedule decides the time: keep ONE slot per channel.
+  posts_per_day: 1
   # Education. (26 = Howto & Style, 22 = People & Blogs)
   youtube_category_id: "27"
 
@@ -59,7 +62,8 @@ content:
     criticism, envy, forgiveness (these get the most likes and comments).
   # Small batches: the free voice allowance (about 10 videos a day) is shared
   # with Shortcut Club, which always runs first.
-  content_per_run: 3
+  # One new video a night matches 1 post a day (2026-12-18).
+  content_per_run: 1
   # Shop live since 2026-11-29 (oldwisdom.gumroad.com, free sampler first in
   # the Instagram and YouTube links): three 21-day books + a journal.
   cta_guidance: >-
