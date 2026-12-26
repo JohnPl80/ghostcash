@@ -33,6 +33,8 @@ class Topic:
     overall_score: float | None = None
     status: str = "CANDIDATE"
     created_at: str | None = None
+    # Content id this topic deliberately remakes (optimization/remakes.py).
+    remake_of: int | None = None
 
     def __post_init__(self) -> None:
         if self.freshness not in FRESHNESS_VALUES:

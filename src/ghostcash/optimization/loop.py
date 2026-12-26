@@ -33,6 +33,7 @@ from ghostcash.ai.base import AIProvider
 from ghostcash.ai.budget import UsageTracker
 from ghostcash.config.schema import Config
 from ghostcash.optimization.experiments import ExperimentEvaluation, evaluate_experiments
+from ghostcash.optimization.remakes import QueuedRemake, queue_remakes
 from ghostcash.optimization.replication import (
     ReplicationError,
     ReplicationResult,
@@ -56,6 +57,8 @@ class OptimizationReport:
     # - distinct from "nothing to do" (no winners were due at all).
     replication_skipped: str | None = None
     experiment_evaluations: list[ExperimentEvaluation] = field(default_factory=list)
+    # Proven winners queued to be made again in new words (remakes.py).
+    remakes: list[QueuedRemake] = field(default_factory=list)
 
 
 def run_optimization_cycle(
@@ -96,5 +99,6 @@ def run_optimization_cycle(
             report.replication_skipped = str(exc)
 
     report.experiment_evaluations = evaluate_experiments(conn, config)
+    report.remakes = queue_remakes(conn, config)
 
     return report

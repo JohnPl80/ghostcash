@@ -120,6 +120,11 @@ def _print_report(report: OptimizationReport, config: Config) -> None:
     else:
         print("\nNo winners due for replication this run.")
 
+    if report.remakes:
+        print(f"\nQueued {len(report.remakes)} remake(s) of proven winners (new words):")
+        for remake in report.remakes:
+            print(f"  content #{remake.content_id} ({remake.views} views): {remake.topic[:70]}")
+
     if report.experiment_evaluations:
         print(f"\nResolved {len(report.experiment_evaluations)} experiment(s):")
         for evaluation in report.experiment_evaluations:

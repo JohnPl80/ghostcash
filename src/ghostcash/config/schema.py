@@ -381,6 +381,13 @@ class OptimizationConfig:
     min_sample_size: int = 5
     weight_smoothing_alpha: float = 0.3
     max_winners_replicated_per_run: int = 3
+    # Remakes of proven winners (optimization/remakes.py): every
+    # `remake_interval_days`, the `remake_count` most-viewed videos with at
+    # least `remake_min_views` views are queued to be made again in new
+    # words. 0 = off.
+    remake_interval_days: int = 14
+    remake_count: int = 3
+    remake_min_views: int = 300
     min_views_for_experiment_evaluation: int = 200
     experiment_timeout_days: int = 21
     practical_significance_threshold: float = 0.10

@@ -188,9 +188,16 @@ def _build_prompt(
     hook_hint = (
         f' Consider this hook as inspiration if it fits: "{topic.hook}".' if topic.hook else ""
     )
+    remake = (
+        " This idea already did well on the channel, so make it again in completely "
+        "new words: a different hook, a fresh angle or example, and new phrasing - "
+        "never a copy of the earlier video."
+        if topic.remake_of
+        else ""
+    )
     return (
         f'Write a short-form faceless video script for this topic: "{topic.topic}" '
-        f"(category: {topic.category}). Target audience: {audience}.{channel} "
+        f"(category: {topic.category}). Target audience: {audience}.{channel}{remake} "
         "The video is voiceover plus on-screen text only, no on-camera talent, "
         f"15-35 seconds long (roughly {max_words} words or fewer in the script). "
         "Focus on exactly ONE specific idea. "
@@ -263,6 +270,14 @@ def select_candidate_topics(
     ).fetchall()
     for row in rows:
         topic = Topic.from_row(row)
+        # A deliberate remake of a proven winner (optimization/remakes.py)
+        # is allowed to repeat; it still counts for the rotation round.
+        if topic.remake_of:
+            used = rotation_add(topic.topic, used, groups)
+            picked.append(topic)
+            if len(picked) >= limit:
+                break
+            continue
         # A candidate that repeats a topic already made (or one picked just
         # above) is retired, so it is never made twice (regression 2026-12-06).
         if any(is_similar_topic(topic.topic, t) for t in made) or any(
